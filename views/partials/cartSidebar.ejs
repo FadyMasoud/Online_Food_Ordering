@@ -1,0 +1,66 @@
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartSidebar" aria-labelledby="cartSidebarLabel">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold" id="cartSidebarLabel">
+      <i class="fas fa-shopping-cart text-primary me-2"></i><%= t('cart.title') %>
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column p-0">
+    <!-- Cart Items -->
+    <div class="cart-items-list flex-grow-1 p-3" id="cartItemsList">
+      <% if (cart && cart.length > 0) { %>
+        <% cart.forEach(item => { %>
+          <div class="cart-item d-flex align-items-center gap-3 mb-3 p-2 rounded-3 bg-light" data-id="<%= item.product_id %>">
+            <img src="<%= item.image || '/images/placeholder.svg' %>" class="cart-item-img rounded-2" alt="<%= item.name_en %>" />
+            <div class="flex-grow-1">
+              <div class="fw-semibold small"><%= currentLang === 'ar' ? item.name_ar : item.name_en %></div>
+              <div class="text-primary fw-bold">$<%= item.price.toFixed(2) %></div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button class="btn btn-sm btn-outline-secondary qty-btn" data-action="minus" data-id="<%= item.product_id %>">
+                <i class="fas fa-minus" style="font-size:10px"></i>
+              </button>
+              <span class="qty-display mx-1 fw-bold"><%= item.quantity %></span>
+              <button class="btn btn-sm btn-outline-secondary qty-btn" data-action="plus" data-id="<%= item.product_id %>">
+                <i class="fas fa-plus" style="font-size:10px"></i>
+              </button>
+            </div>
+            <button class="btn btn-sm btn-outline-danger remove-item" data-id="<%= item.product_id %>">
+              <i class="fas fa-trash-alt" style="font-size:10px"></i>
+            </button>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="text-center py-5 empty-cart-msg">
+          <i class="fas fa-shopping-cart text-muted" style="font-size:3rem"></i>
+          <p class="text-muted mt-3"><%= t('cart.empty') %></p>
+          <a href="/menu" class="btn btn-primary btn-sm" data-bs-dismiss="offcanvas"><%= t('cart.browse') %></a>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Cart Footer -->
+    <div class="cart-footer border-top p-3" id="cartFooter" style="<%= (!cart || !cart.length) ? 'display:none' : '' %>">
+      <div class="d-flex justify-content-between mb-1">
+        <span class="text-muted small">Subtotal</span>
+        <span class="fw-semibold" id="sidebarSubtotal">$<%= (cart || []).reduce((s,i)=>s+i.price*i.quantity,0).toFixed(2) %></span>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <span class="text-muted small">Delivery</span>
+        <span class="fw-semibold">$2.99</span>
+      </div>
+      <div class="d-flex justify-content-between mb-3 fw-bold">
+        <span>Total</span>
+        <span class="text-primary" id="sidebarTotal">$<%= ((cart || []).reduce((s,i)=>s+i.price*i.quantity,0) + 2.99).toFixed(2) %></span>
+      </div>
+      <div class="d-grid gap-2">
+        <a href="/orders/checkout" class="btn btn-primary fw-semibold" data-bs-dismiss="offcanvas">
+          <i class="fas fa-credit-card me-2"></i><%= t('cart.checkout') %>
+        </a>
+        <button class="btn btn-outline-danger btn-sm" id="clearCartBtn">
+          <i class="fas fa-trash me-1"></i><%= t('cart.clear') %>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

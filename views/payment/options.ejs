@@ -1,0 +1,106 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <h2 class="fw-bold mb-4"><i class="fas fa-wallet text-primary me-2"></i><%= t('payment.title') %></h2>
+
+      <!-- Payment Options -->
+      <div class="row g-3 mb-5">
+        <!-- Stripe Online -->
+        <div class="col-12">
+          <a href="/payment/stripe" class="payment-option-card text-decoration-none d-flex align-items-center gap-4 p-4 rounded-4 border hover-shadow"
+             id="stripeOption">
+            <div class="payment-icon bg-primary-soft rounded-3 p-3">
+              <i class="fab fa-cc-stripe text-primary" style="font-size:2rem"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="fw-bold mb-1">Pay Online (Stripe)</h6>
+              <p class="text-muted small mb-0">Secure payment with credit/debit card via Stripe</p>
+            </div>
+            <i class="fas fa-chevron-right text-muted"></i>
+          </a>
+        </div>
+
+        <!-- Saved Card -->
+        <div class="col-12">
+          <div class="payment-option-card d-flex align-items-center gap-4 p-4 rounded-4 border" id="savedCardOption">
+            <div class="payment-icon bg-success-soft rounded-3 p-3">
+              <i class="fas fa-credit-card text-success" style="font-size:2rem"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="fw-bold mb-1">Pay with Saved Card</h6>
+              <p class="text-muted small mb-0">One-click payment with your saved cards</p>
+            </div>
+            <button class="btn btn-sm btn-outline-success" id="loadSavedCards">
+              <i class="fas fa-chevron-down me-1"></i>Select Card
+            </button>
+          </div>
+          <div id="savedCardsContainer" class="d-none p-3 bg-light rounded-bottom-4 border border-top-0">
+            <div id="savedCardsList" class="text-center py-3 text-muted small">
+              <i class="fas fa-spinner fa-spin me-2"></i>Loading cards...
+            </div>
+          </div>
+        </div>
+
+        <!-- Cash on Delivery -->
+        <div class="col-12">
+          <form action="/orders/checkout/cash" method="POST" id="cashForm">
+            <input type="hidden" name="address" value="" id="cashAddress" />
+            <input type="hidden" name="notes" value="" id="cashNotes" />
+            <div class="payment-option-card d-flex align-items-center gap-4 p-4 rounded-4 border hover-shadow cursor-pointer"
+                 onclick="document.getElementById('cashForm').submit()">
+              <div class="payment-icon bg-warning-soft rounded-3 p-3">
+                <i class="fas fa-money-bill-wave text-warning" style="font-size:2rem"></i>
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="fw-bold mb-1">Cash on Delivery</h6>
+                <p class="text-muted small mb-0">Pay when your order arrives at your door</p>
+              </div>
+              <i class="fas fa-chevron-right text-muted"></i>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center p-4 bg-light rounded-4">
+        <span class="fw-bold fs-5">Order Total</span>
+        <span class="fw-bold fs-4 text-primary">$<%= total %></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Populate address from session
+const checkoutData = JSON.parse(sessionStorage.getItem('checkoutData') || '{}');
+document.getElementById('cashAddress').value = checkoutData.address || '';
+document.getElementById('cashNotes').value = checkoutData.notes || '';
+
+document.getElementById('loadSavedCards').addEventListener('click', async function() {
+  const container = document.getElementById('savedCardsContainer');
+  const list = document.getElementById('savedCardsList');
+  container.classList.toggle('d-none');
+  if (!container.classList.contains('d-none')) {
+    const res = await fetch('/payment/saved-cards');
+    const data = await res.json();
+    if (!data.cards || !data.cards.length) {
+      list.innerHTML = '<p class="text-muted text-center py-2">No saved cards found. <a href="/payment/stripe">Add a card</a></p>';
+      return;
+    }
+    const brandIcons = { visa:'fa-cc-visa', mastercard:'fa-cc-mastercard', amex:'fa-cc-amex' };
+    list.innerHTML = data.cards.map(card => `
+      <form action="/payment/saved-card" method="POST" class="mb-2">
+        <input type="hidden" name="card_id" value="${card.id}" />
+        <input type="hidden" name="address" value="${document.getElementById('cashAddress').value}" />
+        <button type="submit" class="btn btn-outline-success w-100 d-flex align-items-center gap-3 p-3">
+          <i class="fab ${brandIcons[card.brand] || 'fa-credit-card'} fs-3"></i>
+          <div class="text-start">
+            <div class="fw-bold">${card.brand.toUpperCase()} •••• ${card.last4}</div>
+            <div class="small text-muted">Expires ${card.exp_month}/${card.exp_year}</div>
+          </div>
+          <i class="fas fa-chevron-right ms-auto"></i>
+        </button>
+      </form>
+    `).join('');
+  }
+});
+</script>

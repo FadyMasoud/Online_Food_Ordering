@@ -1,0 +1,134 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header text-white py-4 text-center" style="background:linear-gradient(135deg,#2B2D42,#E63946)">
+          <i class="fab fa-stripe-s fs-1 mb-2 d-block"></i>
+          <h4 class="fw-bold mb-0">Secure Payment</h4>
+          <p class="opacity-75 small mb-0">Your payment is encrypted and secure</p>
+        </div>
+        <div class="card-body p-5">
+          <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded-3">
+            <span class="text-muted">Order Total</span>
+            <span class="fw-bold fs-4 text-primary">$<%= total %></span>
+          </div>
+
+          <form id="stripePaymentForm">
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Card Details</label>
+              <div id="card-element" class="form-control py-3 rounded-3" style="min-height:46px"></div>
+              <div id="card-errors" class="text-danger small mt-2"></div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="saveCard" name="saveCard" />
+              <label class="form-check-label" for="saveCard">
+                <i class="fas fa-bookmark me-1 text-primary"></i>Save card for future payments
+              </label>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg fw-semibold" id="payBtn">
+                <span id="payBtnText"><i class="fas fa-lock me-2"></i>Pay $<%= total %></span>
+                <span id="paySpinner" class="d-none">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Processing...
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <div class="text-center mt-4">
+            <div class="d-flex justify-content-center gap-3 text-muted small">
+              <span><i class="fas fa-shield-alt me-1 text-success"></i>SSL Secured</span>
+              <span><i class="fab fa-stripe me-1 text-primary"></i>Powered by Stripe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-3">
+        <a href="/payment/options" class="text-muted small">
+          <i class="fas fa-arrow-left me-1"></i>Choose a different payment method
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+(function() {
+  const stripePublicKey = '<%= stripePublicKey %>';
+  const clientSecret    = '<%= clientSecret %>';
+  const orderTotal      = '<%= total %>';
+
+  const stripe   = Stripe(stripePublicKey);
+  const elements = stripe.elements();
+
+  const card = elements.create('card', {
+    style: {
+      base: {
+        color: '#2B2D42',
+        fontFamily: '"Tajawal", sans-serif',
+        fontSize: '16px',
+        '::placeholder': { color: '#adb5bd' }
+      },
+      invalid: { color: '#E63946' }
+    },
+    hidePostalCode: true
+  });
+  card.mount('#card-element');
+
+  card.on('change', function(e) {
+    document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+  });
+
+  document.getElementById('stripePaymentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const payBtn      = document.getElementById('payBtn');
+    const payBtnText  = document.getElementById('payBtnText');
+    const paySpinner  = document.getElementById('paySpinner');
+
+    payBtn.disabled = true;
+    payBtnText.classList.add('d-none');
+    paySpinner.classList.remove('d-none');
+
+    const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: { card }
+    });
+
+    if (error) {
+      document.getElementById('card-errors').textContent = error.message;
+      payBtn.disabled = false;
+      payBtnText.classList.remove('d-none');
+      paySpinner.classList.add('d-none');
+      return;
+    }
+
+    const saveCard       = document.getElementById('saveCard').checked;
+    const checkoutData   = JSON.parse(sessionStorage.getItem('checkoutData') || '{}');
+
+    const res  = await fetch('/payment/stripe/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        paymentIntentId:   paymentIntent.id,
+        saveCard:          String(saveCard),
+        paymentMethodId:   paymentIntent.payment_method,
+        address:           checkoutData.address || '',
+        notes:             checkoutData.notes   || ''
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      window.location.href = '/orders/' + data.orderId + '/success';
+    } else {
+      document.getElementById('card-errors').textContent = data.message || 'Payment failed. Please try again.';
+      payBtn.disabled = false;
+      payBtnText.classList.remove('d-none');
+      paySpinner.classList.add('d-none');
+    }
+  });
+})();
+</script>

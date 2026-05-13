@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "menu": "القائمة",
+    "orders": "طلباتي",
+    "cart": "السلة",
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "logout": "تسجيل الخروج",
+    "admin": "لوحة التحكم"
+  },
+  "home": {
+    "hero_title": "اطلب طعامك الشهي أونلاين",
+    "hero_subtitle": "توصيل سريع، مكونات طازجة، ونكهات رائعة تصل إلى بابك مباشرة.",
+    "order_now": "اطلب الآن",
+    "explore_menu": "استعرض القائمة",
+    "categories": "التصنيفات",
+    "browse_categories": "تصفح حسب التصنيف",
+    "popular": "الأكثر طلباً",
+    "most_ordered": "الأكثر طلباً",
+    "all": "الكل",
+    "view_all": "عرض القائمة الكاملة"
+  },
+  "auth": {
+    "login_title": "مرحباً بعودتك",
+    "login_subtitle": "سجّل دخولك إلى حسابك في إلكتروبايت",
+    "register_title": "إنشاء حساب جديد",
+    "register_subtitle": "انضم إلى إلكتروبايت وابدأ الطلب اليوم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirm_password": "تأكيد كلمة المرور",
+    "name": "الاسم الكامل",
+    "phone": "رقم الهاتف",
+    "remember_me": "تذكرني",
+    "login_btn": "تسجيل الدخول",
+    "register_btn": "إنشاء حساب",
+    "no_account": "ليس لديك حساب؟",
+    "have_account": "لديك حساب بالفعل؟",
+    "register_link": "سجّل الآن",
+    "login_link": "تسجيل الدخول"
+  },
+  "menu": {
+    "title": "قائمة الطعام",
+    "filters": "الفلاتر",
+    "search": "بحث",
+    "search_placeholder": "ابحث عن الأطباق...",
+    "categories": "التصنيفات",
+    "price_range": "الحد الأقصى للسعر",
+    "clear_filters": "مسح الفلاتر",
+    "no_products": "لا توجد منتجات"
+  },
+  "cart": {
+    "title": "سلة التسوق",
+    "empty": "سلتك فارغة",
+    "browse": "تصفح القائمة",
+    "checkout": "إتمام الطلب",
+    "clear": "إفراغ السلة",
+    "add": "أضف للسلة",
+    "remove": "حذف"
+  },
+  "checkout": {
+    "title": "إتمام الطلب",
+    "address": "عنوان التوصيل",
+    "notes": "ملاحظات الطلب (اختياري)",
+    "payment": "طريقة الدفع"
+  },
+  "payment": {
+    "title": "اختر طريقة الدفع",
+    "stripe": "الدفع أونلاين (Stripe)",
+    "saved_card": "بطاقة محفوظة",
+    "cash": "الدفع عند الاستلام"
+  },
+  "orders": {
+    "success_title": "تم إرسال طلبك بنجاح!",
+    "success_subtitle": "شكراً لطلبك!"
+  }
+}

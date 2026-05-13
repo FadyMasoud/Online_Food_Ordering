@@ -1,0 +1,63 @@
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="fas fa-bolt text-warning me-1"></i>YumDash
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item">
+          <a class="nav-link px-3" href="/"><i class="fas fa-home me-1"></i><%= t('nav.home') %></a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3" href="/menu"><i class="fas fa-utensils me-1"></i><%= t('nav.menu') %></a>
+        </li>
+        <% if (user) { %>
+        <li class="nav-item">
+          <a class="nav-link px-3" href="/orders"><i class="fas fa-receipt me-1"></i><%= t('nav.orders') %></a>
+        </li>
+        <% } %>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Language Toggle -->
+        <a href="/lang/<%= currentLang === 'en' ? 'ar' : 'en' %>" class="btn btn-outline-light btn-sm lang-btn">
+          <i class="fas fa-globe me-1"></i><%= currentLang === 'en' ? 'عربي' : 'EN' %>
+        </a>
+
+        <!-- Cart -->
+        <button class="btn btn-outline-warning btn-sm position-relative cart-toggle" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#cartSidebar">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge badge bg-danger rounded-pill" style="<%= cartCount === 0 ? 'display:none' : '' %>">
+            <%= cartCount %>
+          </span>
+        </button>
+
+        <!-- User -->
+        <% if (user) { %>
+        <div class="dropdown">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-user-circle me-1"></i><%= user.name.split(' ')[0] %>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <% if (user.role === 'admin') { %>
+            <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog me-2"></i>Admin Panel</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <% } %>
+            <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="fas fa-sign-out-alt me-2"></i><%= t('nav.logout') %></a></li>
+          </ul>
+        </div>
+        <% } else { %>
+        <a href="/auth/login" class="btn btn-primary btn-sm">
+          <i class="fas fa-sign-in-alt me-1"></i><%= t('nav.login') %>
+        </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

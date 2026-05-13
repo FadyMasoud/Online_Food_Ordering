@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "orders": "My Orders",
+    "cart": "Cart",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "admin": "Admin"
+  },
+  "home": {
+    "hero_title": "Order Delicious Food Online",
+    "hero_subtitle": "Fast delivery, fresh ingredients, and amazing flavors delivered straight to your door.",
+    "order_now": "Order Now",
+    "explore_menu": "Explore Menu",
+    "categories": "Categories",
+    "browse_categories": "Browse by Category",
+    "popular": "Popular",
+    "most_ordered": "Most Ordered",
+    "all": "All",
+    "view_all": "View Full Menu"
+  },
+  "auth": {
+    "login_title": "Welcome Back",
+    "login_subtitle": "Sign in to your YumDash account",
+    "register_title": "Create Account",
+    "register_subtitle": "Join YumDash and start ordering today",
+    "email": "Email Address",
+    "password": "Password",
+    "confirm_password": "Confirm Password",
+    "name": "Full Name",
+    "phone": "Phone Number",
+    "remember_me": "Remember me",
+    "login_btn": "Sign In",
+    "register_btn": "Create Account",
+    "no_account": "Don't have an account?",
+    "have_account": "Already have an account?",
+    "register_link": "Sign up",
+    "login_link": "Sign in"
+  },
+  "menu": {
+    "title": "Our Menu",
+    "filters": "Filters",
+    "search": "Search",
+    "search_placeholder": "Search dishes...",
+    "categories": "Categories",
+    "price_range": "Max Price",
+    "clear_filters": "Clear Filters",
+    "no_products": "No products found"
+  },
+  "cart": {
+    "title": "Shopping Cart",
+    "empty": "Your cart is empty",
+    "browse": "Browse Menu",
+    "checkout": "Proceed to Checkout",
+    "clear": "Clear Cart",
+    "add": "Add to Cart",
+    "remove": "Remove"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "address": "Delivery Address",
+    "notes": "Order Notes (optional)",
+    "payment": "Payment Method"
+  },
+  "payment": {
+    "title": "Choose Payment Method",
+    "stripe": "Pay Online (Stripe)",
+    "saved_card": "Saved Card",
+    "cash": "Cash on Delivery"
+  },
+  "orders": {
+    "success_title": "Order Placed Successfully!",
+    "success_subtitle": "Thank you for your order!"
+  }
+}

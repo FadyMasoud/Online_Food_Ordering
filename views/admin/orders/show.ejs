@@ -1,0 +1,120 @@
+<div class="mb-4 d-flex align-items-center gap-3">
+  <a href="/admin/orders" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i></a>
+  <div>
+    <h3 class="fw-bold mb-0">Order #<%= order.id %></h3>
+    <p class="text-muted small mb-0">Placed on <%= new Date(order.created_at).toLocaleString() %></p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Order Items -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 border-bottom pb-2">Order Items</h6>
+        <% order.items.forEach(item => { %>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <img src="<%= item.product?.image || '/images/placeholder.svg' %>"
+                 class="rounded-3" style="width:50px;height:50px;object-fit:cover" />
+            <div>
+              <div class="fw-semibold"><%= item.product?.name_en %></div>
+              <div class="text-muted small">$<%= parseFloat(item.unit_price).toFixed(2) %> x <%= item.quantity %></div>
+            </div>
+          </div>
+          <span class="fw-bold">$<%= (item.unit_price * item.quantity).toFixed(2) %></span>
+        </div>
+        <% }) %>
+        <hr />
+        <div class="d-flex justify-content-between fw-bold fs-5 pt-2">
+          <span>Total</span>
+          <span class="text-primary">$<%= parseFloat(order.total_amount).toFixed(2) %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 border-bottom pb-2">Customer Information</h6>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="text-muted small">Name</div>
+            <div class="fw-semibold"><%= order.user?.name %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small">Email</div>
+            <div class="fw-semibold"><%= order.user?.email %></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small">Phone</div>
+            <div class="fw-semibold"><%= order.user?.phone || 'N/A' %></div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted small">Delivery Address</div>
+            <div class="fw-semibold"><%= order.address %></div>
+          </div>
+          <% if (order.notes) { %>
+          <div class="col-12">
+            <div class="text-muted small">Notes</div>
+            <div class="fw-semibold"><%= order.notes %></div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Update -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Order Status</h6>
+        <div class="mb-3">
+          <span class="badge status-badge status-<%= order.status %> fs-6 px-3 py-2">
+            <%= order.status.replace(/_/g,' ') %>
+          </span>
+        </div>
+        <form action="/admin/orders/<%= order.id %>/status" method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Update Status</label>
+            <select name="status" class="form-select rounded-3">
+              <% ['pending','confirmed','preparing','out_for_delivery','delivered','cancelled'].forEach(s => { %>
+              <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>>
+                <%= s.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase()) %>
+              </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="fas fa-save me-2"></i>Update Status
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Payment Info</h6>
+        <div class="mb-2">
+          <div class="text-muted small">Method</div>
+          <div class="fw-semibold"><%= order.payment_method.replace(/_/g,' ') %></div>
+        </div>
+        <div class="mb-2">
+          <div class="text-muted small">Status</div>
+          <span class="badge <%= order.payment_status === 'paid' ? 'bg-success' : 'bg-warning text-dark' %>">
+            <%= order.payment_status %>
+          </span>
+        </div>
+        <% if (order.stripe_payment_intent_id) { %>
+        <div>
+          <div class="text-muted small">Stripe ID</div>
+          <div class="fw-semibold small text-truncate"><%= order.stripe_payment_intent_id %></div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

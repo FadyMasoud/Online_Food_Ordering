@@ -1,0 +1,128 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="fw-bold mb-0"><i class="fas fa-map-pin text-primary me-2"></i>Order #<%= order.id %></h2>
+        <% if (order.status === 'pending') { %>
+        <button class="btn btn-outline-danger btn-sm" id="cancelOrderBtn">
+          <i class="fas fa-times me-1"></i>Cancel Order
+        </button>
+        <% } %>
+      </div>
+
+      <!-- Status Stepper -->
+      <div class="tracking-stepper mb-5">
+        <%
+        const steps = ['pending','confirmed','preparing','out_for_delivery','delivered'];
+        const stepLabels = {
+          pending: 'Order Placed',
+          confirmed: 'Confirmed',
+          preparing: 'Preparing',
+          out_for_delivery: 'Out for Delivery',
+          delivered: 'Delivered'
+        };
+        const stepIcons = {
+          pending: 'fa-receipt',
+          confirmed: 'fa-check-circle',
+          preparing: 'fa-kitchen-set',
+          out_for_delivery: 'fa-motorcycle',
+          delivered: 'fa-home'
+        };
+        const currentIdx = order.status === 'cancelled' ? -1 : steps.indexOf(order.status);
+        %>
+
+        <% if (order.status === 'cancelled') { %>
+        <div class="text-center py-4">
+          <div class="tracking-step-icon cancelled-icon mx-auto mb-3">
+            <i class="fas fa-times-circle text-danger" style="font-size:3rem"></i>
+          </div>
+          <h5 class="text-danger fw-bold">Order Cancelled</h5>
+        </div>
+        <% } else { %>
+        <div class="stepper-track d-flex justify-content-between position-relative" id="stepperTrack">
+          <div class="stepper-line"></div>
+          <% steps.forEach((step, idx) => { %>
+          <div class="stepper-step text-center <%= idx <= currentIdx ? 'completed' : '' %> <%= idx === currentIdx ? 'current' : '' %>"
+               data-step="<%= step %>">
+            <div class="stepper-icon-wrap">
+              <div class="stepper-icon <%= idx < currentIdx ? 'done' : idx === currentIdx ? 'active pulse' : '' %>">
+                <i class="fas <%= stepIcons[step] %>"></i>
+              </div>
+            </div>
+            <div class="stepper-label small mt-2"><%= stepLabels[step] %></div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3 border-bottom pb-2">Order Items</h5>
+          <% order.items.forEach(item => { %>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <img src="<%= item.product?.image || '/images/placeholder.svg' %>" class="rounded-3" style="width:50px;height:50px;object-fit:cover" />
+              <div>
+                <div class="fw-semibold"><%= currentLang === 'ar' ? item.product?.name_ar : item.product?.name_en %></div>
+                <div class="text-muted small">$<%= parseFloat(item.unit_price).toFixed(2) %> x <%= item.quantity %></div>
+              </div>
+            </div>
+            <span class="fw-bold">$<%= (item.unit_price * item.quantity).toFixed(2) %></span>
+          </div>
+          <% }) %>
+          <hr />
+          <div class="row text-muted small">
+            <div class="col-sm-6 mb-2">
+              <i class="fas fa-map-marker-alt me-1 text-primary"></i><strong>Address:</strong> <%= order.address %>
+            </div>
+            <div class="col-sm-6 mb-2">
+              <i class="fas fa-credit-card me-1 text-primary"></i><strong>Payment:</strong> <%= order.payment_method.replace(/_/g,' ') %>
+            </div>
+            <% if (order.notes) { %>
+            <div class="col-12">
+              <i class="fas fa-sticky-note me-1 text-primary"></i><strong>Notes:</strong> <%= order.notes %>
+            </div>
+            <% } %>
+          </div>
+          <div class="d-flex justify-content-between fw-bold mt-3 pt-2 border-top">
+            <span class="fs-5">Total</span>
+            <span class="fs-5 text-primary">$<%= parseFloat(order.total_amount).toFixed(2) %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const orderId = <%= order.id %>;
+document.getElementById('cancelOrderBtn')?.addEventListener('click', function() {
+  if (!confirm('Cancel this order?')) return;
+  fetch(`/orders/${orderId}/cancel`, { method: 'POST', headers: {'Content-Type':'application/json'} })
+    .then(r => r.json()).then(d => { if (d.success) location.reload(); });
+});
+
+// Socket.io real-time tracking
+if (typeof socket !== 'undefined') {
+  socket.emit('joinOrder', orderId);
+  socket.on('statusUpdate', function(data) {
+    const steps = ['pending','confirmed','preparing','out_for_delivery','delivered'];
+    const stepLabels = {
+      pending:'Order Placed', confirmed:'Confirmed', preparing:'Preparing',
+      out_for_delivery:'Out for Delivery', delivered:'Delivered'
+    };
+    const currentIdx = steps.indexOf(data.status);
+    document.querySelectorAll('.stepper-step').forEach((el, idx) => {
+      el.classList.toggle('completed', idx <= currentIdx);
+      el.classList.toggle('current', idx === currentIdx);
+      const icon = el.querySelector('.stepper-icon');
+      icon.classList.toggle('done', idx < currentIdx);
+      icon.classList.toggle('active', idx === currentIdx);
+      icon.classList.toggle('pulse', idx === currentIdx);
+    });
+    if (data.status === 'cancelled') location.reload();
+  });
+}
+</script>

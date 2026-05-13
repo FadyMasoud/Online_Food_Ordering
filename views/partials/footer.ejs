@@ -1,0 +1,55 @@
+<footer class="main-footer mt-5 py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h5 class="fw-bold text-white mb-3">
+          <i class="fas fa-bolt text-warning me-2"></i>YumDash
+        </h5>
+        <p class="text-muted small">Fast, fresh, and delicious food delivered to your door. Order online in minutes.</p>
+        <div class="d-flex gap-3 mt-3">
+          <a href="#" class="text-muted fs-5"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="text-muted fs-5"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="text-muted fs-5"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="text-white fw-semibold mb-3">Quick Links</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/menu">Menu</a></li>
+          <li><a href="/auth/login">Login</a></li>
+          <li><a href="/auth/register">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-6">
+        <h6 class="text-white fw-semibold mb-3">Contact</h6>
+        <ul class="list-unstyled footer-links">
+          <li><i class="fas fa-map-marker-alt me-2 text-primary"></i>123 Food Street</li>
+          <li><i class="fas fa-phone me-2 text-primary"></i>+1 (555) 123-4567</li>
+          <li><i class="fas fa-envelope me-2 text-primary"></i>hello@yumdash.com</li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Payment Methods</h6>
+        <div class="d-flex gap-2 flex-wrap">
+          <i class="fab fa-cc-visa fs-2 text-muted"></i>
+          <i class="fab fa-cc-mastercard fs-2 text-muted"></i>
+          <i class="fab fa-cc-stripe fs-2 text-muted"></i>
+          <i class="fas fa-money-bill-wave fs-2 text-muted"></i>
+        </div>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4" />
+    <div class="text-center text-muted small">
+      &copy; <%= new Date().getFullYear() %> YumDash. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile Sticky Cart Bar -->
+<div class="mobile-cart-bar d-lg-none" id="mobileCartBar" style="display:none!important">
+  <button class="w-100 btn btn-warning fw-bold py-3" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar">
+    <i class="fas fa-shopping-cart me-2"></i>
+    View Cart (<span class="mobile-cart-count">0</span> items)
+  </button>
+</div>

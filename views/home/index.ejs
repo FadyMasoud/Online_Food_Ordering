@@ -1,0 +1,147 @@
+<!-- Hero Section -->
+<section class="hero-section" id="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content container text-center text-white">
+    <h1 class="hero-title" data-aos="fade-down">
+      <%= t('home.hero_title') %>
+    </h1>
+    <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
+      <%= t('home.hero_subtitle') %>
+    </p>
+    <div data-aos="zoom-in" data-aos-delay="200">
+      <a href="/menu" class="btn btn-primary btn-lg hero-cta me-3">
+        <i class="fas fa-utensils me-2"></i><%= t('home.order_now') %>
+      </a>
+      <a href="#categories" class="btn btn-outline-light btn-lg">
+        <%= t('home.explore_menu') %>
+      </a>
+    </div>
+  </div>
+  <div class="hero-wave">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80">
+      <path fill="#f8f9fa" fill-opacity="1" d="M0,32L1440,64L1440,80L0,80Z"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light" id="categories">
+  <div class="container">
+    <div class="section-header text-center mb-4" data-aos="fade-up">
+      <span class="section-badge"><i class="fas fa-th-large me-1"></i><%= t('home.categories') %></span>
+      <h2 class="section-title"><%= t('home.browse_categories') %></h2>
+    </div>
+
+    <div class="categories-scroll d-flex gap-3 pb-2" data-aos="fade-up" data-aos-delay="100">
+      <a href="/menu" class="category-card text-decoration-none text-center flex-shrink-0">
+        <div class="category-icon-wrap">
+          <i class="fas fa-border-all fs-2 text-primary"></i>
+        </div>
+        <span class="small fw-semibold"><%= t('home.all') %></span>
+      </a>
+      <% categories.forEach((cat, i) => { %>
+      <a href="/menu?category=<%= cat.id %>" class="category-card text-decoration-none text-center flex-shrink-0" data-aos="zoom-in" data-aos-delay="<%= 50 * i %>">
+        <div class="category-img-wrap">
+          <% if (cat.image) { %>
+            <img src="<%= cat.image %>" alt="<%= currentLang === 'ar' ? cat.name_ar : cat.name_en %>" />
+          <% } else { %>
+            <div class="category-icon-placeholder"><i class="fas fa-utensils fs-2 text-primary"></i></div>
+          <% } %>
+        </div>
+        <span class="small fw-semibold mt-2 d-block"><%= currentLang === 'ar' ? cat.name_ar : cat.name_en %></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5" id="featured">
+  <div class="container">
+    <div class="section-header text-center mb-4" data-aos="fade-up">
+      <span class="section-badge"><i class="fas fa-fire me-1"></i><%= t('home.popular') %></span>
+      <h2 class="section-title"><%= t('home.most_ordered') %></h2>
+    </div>
+
+    <div class="row g-4">
+      <% if (featured.length === 0) { %>
+        <div class="col-12 text-center text-muted py-5">
+          <i class="fas fa-utensils fs-1 mb-3 d-block"></i>
+          <p>No featured items yet. Check back soon!</p>
+          <a href="/menu" class="btn btn-primary">Browse Full Menu</a>
+        </div>
+      <% } %>
+      <% featured.forEach((product, i) => { %>
+      <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="<%= 50 * (i % 4) %>">
+        <div class="product-card h-100">
+          <div class="product-img-wrap">
+            <a href="/menu/<%= product.id %>">
+              <img src="<%= product.image || '/images/placeholder.svg' %>" alt="<%= product.name_en %>" class="product-img" />
+            </a>
+            <% if (product.is_featured) { %>
+            <span class="product-badge badge bg-warning text-dark">
+              <i class="fas fa-star me-1"></i>Popular
+            </span>
+            <% } %>
+          </div>
+          <div class="product-body">
+            <h6 class="product-name mb-1">
+              <a href="/menu/<%= product.id %>" class="text-decoration-none text-dark">
+                <%= currentLang === 'ar' ? product.name_ar : product.name_en %>
+              </a>
+            </h6>
+            <div class="product-rating mb-2">
+              <i class="fas fa-star text-warning"></i>
+              <i class="fas fa-star text-warning"></i>
+              <i class="fas fa-star text-warning"></i>
+              <i class="fas fa-star text-warning"></i>
+              <i class="fas fa-star-half-alt text-warning"></i>
+              <span class="text-muted small ms-1">4.5</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="product-price fw-bold text-primary fs-5">$<%= parseFloat(product.price).toFixed(2) %></span>
+              <button class="btn btn-primary btn-sm add-to-cart-btn bounce-hover"
+                      data-id="<%= product.id %>"
+                      data-name="<%= product.name_en %>">
+                <i class="fas fa-plus me-1"></i><%= t('cart.add') %>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="text-center mt-5" data-aos="fade-up">
+      <a href="/menu" class="btn btn-outline-primary btn-lg px-5">
+        <%= t('home.view_all') %> <i class="fas fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <span class="section-badge"><i class="fas fa-info-circle me-1"></i>How it Works</span>
+      <h2 class="section-title">Order in 3 Simple Steps</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <% [
+        {icon:'fa-utensils', title:'Choose Your Meal', desc:'Browse our menu and pick your favorites', step:'01'},
+        {icon:'fa-credit-card', title:'Pay Securely', desc:'Multiple payment options — online or cash', step:'02'},
+        {icon:'fa-motorcycle', title:'Fast Delivery', desc:'Your food arrives hot and fresh at your door', step:'03'}
+      ].forEach((s, i) => { %>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="<%= 100*i %>">
+        <div class="how-card">
+          <div class="how-step"><%= s.step %></div>
+          <div class="how-icon"><i class="fas <%= s.icon %>"></i></div>
+          <h5 class="mt-3 fw-bold"><%= s.title %></h5>
+          <p class="text-muted small"><%= s.desc %></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>

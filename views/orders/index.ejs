@@ -1,0 +1,88 @@
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="fas fa-receipt text-primary me-2"></i><%= t('nav.orders') %></h2>
+
+  <% if (!orders || orders.length === 0) { %>
+  <div class="text-center py-5">
+    <i class="fas fa-box-open text-muted" style="font-size:4rem"></i>
+    <h4 class="text-muted mt-3">No orders yet</h4>
+    <a href="/menu" class="btn btn-primary mt-3 px-5">Browse Menu</a>
+  </div>
+  <% } else { %>
+  <div class="d-flex flex-column gap-3">
+    <% orders.forEach(order => { %>
+    <%
+      const statusColors = {
+        pending:          'warning',
+        confirmed:        'info',
+        preparing:        'primary',
+        out_for_delivery: 'secondary',
+        delivered:        'success',
+        cancelled:        'danger'
+      };
+      const statusLabels = {
+        pending:          'Pending',
+        confirmed:        'Confirmed',
+        preparing:        'Preparing',
+        out_for_delivery: 'Out for Delivery',
+        delivered:        'Delivered',
+        cancelled:        'Cancelled'
+      };
+      const badgeColor = statusColors[order.status] || 'secondary';
+      const badgeLabel = statusLabels[order.status] || order.status;
+      const orderDate  = new Date(order.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+    %>
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+
+          <!-- Order info -->
+          <div class="col-md-3">
+            <div class="text-muted small mb-1">Order #<%= order.id %></div>
+            <div class="fw-semibold small"><i class="fas fa-calendar-alt me-1 text-muted"></i><%= orderDate %></div>
+          </div>
+
+          <!-- Items preview -->
+          <div class="col-md-4">
+            <% const preview = order.items.slice(0, 3); %>
+            <% preview.forEach(item => { %>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <img src="<%= item.product ? item.product.image || '/images/placeholder.svg' : '/images/placeholder.svg' %>"
+                   class="rounded-2" style="width:32px;height:32px;object-fit:cover" alt="" />
+              <span class="small text-truncate" style="max-width:160px">
+                <%= item.product ? (currentLang === 'ar' ? item.product.name_ar : item.product.name_en) : 'Product removed' %>
+                <span class="text-muted">×<%= item.quantity %></span>
+              </span>
+            </div>
+            <% }) %>
+            <% if (order.items.length > 3) { %>
+            <div class="text-muted small">+<%= order.items.length - 3 %> more item(s)</div>
+            <% } %>
+          </div>
+
+          <!-- Total + payment -->
+          <div class="col-md-2 text-center">
+            <div class="fw-bold fs-5 text-primary">$<%= parseFloat(order.total_amount).toFixed(2) %></div>
+            <div class="text-muted small text-capitalize"><%= order.payment_method.replace(/_/g, ' ') %></div>
+          </div>
+
+          <!-- Status + action -->
+          <div class="col-md-3 d-flex flex-column align-items-md-end gap-2">
+            <span class="badge bg-<%= badgeColor %> px-3 py-2 rounded-pill text-capitalize">
+              <i class="fas fa-circle me-1" style="font-size:8px"></i><%= badgeLabel %>
+            </span>
+            <% if (order.status !== 'cancelled') { %>
+            <a href="/orders/<%= order.id %>/track" class="btn btn-outline-primary btn-sm px-3">
+              <i class="fas fa-map-marker-alt me-1"></i>Track Order
+            </a>
+            <% } else { %>
+            <span class="text-muted small"><i class="fas fa-ban me-1"></i>Cancelled</span>
+            <% } %>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>

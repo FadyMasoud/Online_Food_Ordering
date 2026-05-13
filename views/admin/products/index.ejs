@@ -1,0 +1,83 @@
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Products</h3>
+    <p class="text-muted small mb-0"><%= products.length %> total products</p>
+  </div>
+  <a href="/admin/products/new" class="btn btn-primary">
+    <i class="fas fa-plus me-2"></i>Add Product
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4" style="width:60px">Image</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!products.length) { %>
+          <tr><td colspan="7" class="text-center text-muted py-5">No products yet. <a href="/admin/products/new">Add one!</a></td></tr>
+          <% } %>
+          <% products.forEach(product => { %>
+          <tr>
+            <td class="ps-4">
+              <img src="<%= product.image || '/images/placeholder.svg' %>"
+                   class="rounded-3 admin-thumb" alt="<%= product.name_en %>" />
+            </td>
+            <td>
+              <div class="fw-semibold"><%= product.name_en %></div>
+              <div class="text-muted small"><%= product.name_ar %></div>
+            </td>
+            <td class="text-muted small"><%= product.category?.name_en || '-' %></td>
+            <td class="fw-bold text-primary">$<%= parseFloat(product.price).toFixed(2) %></td>
+            <td>
+              <span class="badge <%= product.stock > 10 ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning' %>">
+                <%= product.stock %>
+              </span>
+            </td>
+            <td>
+              <div class="form-check form-switch">
+                <input class="form-check-input toggle-product" type="checkbox"
+                       data-id="<%= product.id %>" <%= product.is_active ? 'checked' : '' %> />
+              </div>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="/admin/products/<%= product.id %>/edit" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <form action="/admin/products/<%= product.id %>?_method=DELETE" method="POST"
+                      onsubmit="return confirm('Delete this product?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.toggle-product').forEach(toggle => {
+  toggle.addEventListener('change', async function() {
+    const id = this.dataset.id;
+    const res = await fetch(`/admin/products/${id}/toggle`, { method: 'POST' });
+    const data = await res.json();
+    if (!data.success) this.checked = !this.checked;
+  });
+});
+</script>

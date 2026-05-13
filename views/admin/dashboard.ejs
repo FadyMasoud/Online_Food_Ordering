@@ -1,0 +1,110 @@
+<div class="mb-4">
+  <h3 class="fw-bold">Dashboard</h3>
+  <p class="text-muted">Welcome back! Here's what's happening today.</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-5">
+  <% [
+    { label: 'Total Orders', value: totalOrders, icon: 'fa-shopping-bag', color: 'primary', bg: 'bg-primary-soft' },
+    { label: "Revenue Today", value: '$' + revenueToday, icon: 'fa-dollar-sign', color: 'success', bg: 'bg-success-soft' },
+    { label: 'Pending Orders', value: pendingOrders, icon: 'fa-clock', color: 'warning', bg: 'bg-warning-soft' },
+    { label: 'Active Products', value: totalProducts, icon: 'fa-utensils', color: 'info', bg: 'bg-info-soft' }
+  ].forEach(kpi => { %>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-body p-4 d-flex align-items-center gap-3">
+        <div class="kpi-icon <%= kpi.bg %> rounded-3 p-3">
+          <i class="fas <%= kpi.icon %> text-<%= kpi.color %> fs-3"></i>
+        </div>
+        <div>
+          <div class="kpi-value fw-bold display-6"><%= kpi.value %></div>
+          <div class="kpi-label text-muted small"><%= kpi.label %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Orders Table -->
+  <div class="col-xl-7">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-header bg-white border-0 px-4 pt-4 pb-0 d-flex justify-content-between">
+        <h6 class="fw-bold mb-0">Recent Orders</h6>
+        <a href="/admin/orders" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">#ID</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentOrders.forEach(order => { %>
+              <tr>
+                <td class="ps-4 fw-bold">#<%= order.id %></td>
+                <td><%= order.user?.name || 'Unknown' %></td>
+                <td class="fw-semibold text-primary">$<%= parseFloat(order.total_amount).toFixed(2) %></td>
+                <td><%- `<span class="badge status-badge status-${order.status}">${order.status.replace(/_/g,' ')}</span>` %></td>
+                <td class="text-muted small"><%= new Date(order.created_at).toLocaleDateString() %></td>
+              </tr>
+              <% }) %>
+              <% if (!recentOrders.length) { %>
+              <tr><td colspan="5" class="text-center text-muted py-4">No orders yet</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Products Chart -->
+  <div class="col-xl-5">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-header bg-white border-0 px-4 pt-4 pb-0">
+        <h6 class="fw-bold mb-0">Top Products</h6>
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <% if (topProducts.length > 0) { %>
+          <canvas id="topProductsChart" height="250"></canvas>
+        <% } else { %>
+          <p class="text-muted text-center">No order data yet</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (topProducts.length > 0) { %>
+<script>
+const ctx = document.getElementById('topProductsChart')?.getContext('2d');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [<% topProducts.forEach(p => { %>'<%= p.product?.name_en?.substring(0,15) || "N/A" %>',<% }) %>],
+      datasets: [{
+        label: 'Units Sold',
+        data: [<% topProducts.forEach(p => { %><%= p.dataValues?.total_qty || 0 %>,<% }) %>],
+        backgroundColor: ['#E63946','#2B2D42','#457b9d','#a8dadc','#f1faee'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } }
+    }
+  });
+}
+</script>
+<% } %>

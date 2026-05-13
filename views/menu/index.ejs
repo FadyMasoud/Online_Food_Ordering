@@ -1,0 +1,157 @@
+<div class="container-fluid py-5">
+  <div class="container">
+    <div class="row">
+      <!-- Sidebar Filters -->
+      <div class="col-lg-3 mb-4">
+        <div class="filter-card sticky-top" style="top: 80px;">
+          <h5 class="fw-bold mb-3"><i class="fas fa-sliders-h me-2 text-primary"></i><%= t('menu.filters') %></h5>
+
+          <!-- Search -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-uppercase text-muted"><%= t('menu.search') %></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+              <input type="text" id="searchInput" class="form-control border-start-0 ps-0"
+                     placeholder="<%= t('menu.search_placeholder') %>"
+                     value="<%= query.search || '' %>" />
+            </div>
+          </div>
+
+          <!-- Categories -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-uppercase text-muted"><%= t('menu.categories') %></label>
+            <div class="d-flex flex-column gap-1">
+              <a href="/menu" class="filter-cat-link <%= !query.category ? 'active' : '' %>">
+                <i class="fas fa-border-all me-2"></i><%= t('home.all') %>
+              </a>
+              <% categories.forEach(cat => { %>
+              <a href="/menu?category=<%= cat.id %>" class="filter-cat-link <%= query.category == cat.id ? 'active' : '' %>">
+                <i class="fas fa-chevron-right me-2 small"></i><%= currentLang === 'ar' ? cat.name_ar : cat.name_en %>
+              </a>
+              <% }) %>
+            </div>
+          </div>
+
+          <!-- Price Range -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-uppercase text-muted">
+              <%= t('menu.price_range') %>: $<span id="priceLabel"><%= query.maxPrice || 100 %></span>
+            </label>
+            <input type="range" class="form-range" id="priceRange" min="0" max="100" step="5"
+                   value="<%= query.maxPrice || 100 %>" />
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm w-100" id="clearFilters">
+            <i class="fas fa-times me-1"></i><%= t('menu.clear_filters') %>
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="col-lg-9">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <h4 class="fw-bold mb-0"><%= t('menu.title') %> <span class="badge bg-light text-dark" id="productCount"><%= products.length %></span></h4>
+        </div>
+
+        <!-- Skeleton Loader -->
+        <div id="skeletonLoader" class="row g-4" style="display:none!important">
+          <% for(let i=0;i<6;i++) { %>
+          <div class="col-lg-4 col-md-6">
+            <div class="skeleton-card">
+              <div class="skeleton skeleton-img"></div>
+              <div class="p-3">
+                <div class="skeleton skeleton-text w-75 mb-2"></div>
+                <div class="skeleton skeleton-text w-50 mb-3"></div>
+                <div class="skeleton skeleton-btn"></div>
+              </div>
+            </div>
+          </div>
+          <% } %>
+        </div>
+
+        <div class="row g-4" id="productsGrid">
+          <% if (products.length === 0) { %>
+          <div class="col-12 text-center py-5">
+            <i class="fas fa-search text-muted" style="font-size:3rem"></i>
+            <h5 class="text-muted mt-3"><%= t('menu.no_products') %></h5>
+            <a href="/menu" class="btn btn-primary mt-2">Clear Filters</a>
+          </div>
+          <% } %>
+          <% products.forEach((product, i) => { %>
+          <div class="col-lg-4 col-md-6 product-item"
+               data-name="<%= product.name_en.toLowerCase() %> <%= product.name_ar %>"
+               data-price="<%= product.price %>"
+               data-category="<%= product.category_id %>"
+               data-aos="fade-up" data-aos-delay="<%= 50 * (i % 3) %>">
+            <div class="product-card h-100">
+              <div class="product-img-wrap">
+                <a href="/menu/<%= product.id %>">
+                  <img src="<%= product.image || '/images/placeholder.svg' %>"
+                       alt="<%= currentLang === 'ar' ? product.name_ar : product.name_en %>"
+                       class="product-img" loading="lazy" />
+                </a>
+                <% if (product.is_featured) { %>
+                <span class="product-badge badge bg-warning text-dark"><i class="fas fa-star me-1"></i>Popular</span>
+                <% } %>
+              </div>
+              <div class="product-body">
+                <h6 class="product-name mb-1">
+                  <a href="/menu/<%= product.id %>" class="text-decoration-none text-dark">
+                    <%= currentLang === 'ar' ? product.name_ar : product.name_en %>
+                  </a>
+                </h6>
+                <p class="product-desc text-muted small mb-2">
+                  <%= (currentLang === 'ar' ? product.description_ar : product.description_en || '').substring(0, 60) %>...
+                </p>
+                <div class="d-flex align-items-center justify-content-between mt-auto">
+                  <span class="product-price fw-bold text-primary fs-5">$<%= parseFloat(product.price).toFixed(2) %></span>
+                  <button class="btn btn-primary btn-sm add-to-cart-btn bounce-hover"
+                          data-id="<%= product.id %>"
+                          data-name="<%= currentLang === 'ar' ? product.name_ar : product.name_en %>">
+                    <i class="fas fa-cart-plus me-1"></i><%= t('cart.add') %>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('searchInput');
+const priceRange = document.getElementById('priceRange');
+const priceLabel = document.getElementById('priceLabel');
+const productItems = document.querySelectorAll('.product-item');
+const productCount = document.getElementById('productCount');
+
+function filterProducts() {
+  const search = searchInput.value.toLowerCase();
+  const maxPrice = parseFloat(priceRange.value);
+  let visible = 0;
+  productItems.forEach(item => {
+    const name = item.dataset.name || '';
+    const price = parseFloat(item.dataset.price);
+    const matchSearch = !search || name.includes(search);
+    const matchPrice = price <= maxPrice;
+    if (matchSearch && matchPrice) { item.style.display = ''; visible++; }
+    else item.style.display = 'none';
+  });
+  productCount.textContent = visible;
+}
+
+priceRange.addEventListener('input', function() {
+  priceLabel.textContent = this.value;
+  filterProducts();
+});
+searchInput.addEventListener('input', filterProducts);
+document.getElementById('clearFilters').addEventListener('click', function() {
+  searchInput.value = '';
+  priceRange.value = 100;
+  priceLabel.textContent = '100';
+  filterProducts();
+});
+</script>

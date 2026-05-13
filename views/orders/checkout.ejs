@@ -1,0 +1,120 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="fw-bold mb-4"><i class="fas fa-receipt text-primary me-2"></i><%= t('checkout.title') %></h2>
+
+      <!-- Steps Indicator -->
+      <div class="checkout-steps d-flex align-items-center mb-5">
+        <div class="step active"><span>1</span> Delivery Info</div>
+        <div class="step-line"></div>
+        <div class="step"><span>2</span> Payment</div>
+        <div class="step-line"></div>
+        <div class="step"><span>3</span> Confirm</div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Delivery Form -->
+        <div class="col-md-7">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+              <h5 class="fw-bold mb-4"><i class="fas fa-map-marker-alt me-2 text-primary"></i>Delivery Details</h5>
+              <form id="checkoutForm">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><%= t('checkout.address') %></label>
+                  <textarea name="address" class="form-control rounded-3" rows="3"
+                            placeholder="Enter your full delivery address" required
+                            id="addressInput"><%= user.address || '' %></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"><%= t('checkout.notes') %></label>
+                  <textarea name="notes" class="form-control rounded-3" rows="2"
+                            placeholder="Any special instructions?" id="notesInput"></textarea>
+                </div>
+                <div class="d-flex gap-3 mt-4">
+                  <a href="/payment/stripe" class="btn btn-primary flex-grow-1 fw-semibold proceed-btn" id="proceedStripe">
+                    <i class="fas fa-credit-card me-2"></i>Pay Online (Stripe)
+                  </a>
+                </div>
+                <div class="d-flex gap-3 mt-2">
+                  <a href="/payment/options" class="btn btn-outline-primary flex-grow-1 proceed-btn" id="proceedOptions">
+                    <i class="fas fa-wallet me-2"></i>More Payment Options
+                  </a>
+                </div>
+                <div class="mt-2">
+                  <button type="submit" formaction="/orders/checkout/cash" formmethod="post"
+                          class="btn btn-outline-success w-100 proceed-btn" id="proceedCash">
+                    <i class="fas fa-money-bill-wave me-2"></i>Cash on Delivery
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-md-5">
+          <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+              <h5 class="fw-bold mb-3">Your Order</h5>
+              <% cart.forEach(item => { %>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <img src="<%= item.image || '/images/placeholder.svg' %>" class="rounded-2" style="width:35px;height:35px;object-fit:cover" />
+                  <div>
+                    <div class="small fw-semibold"><%= currentLang === 'ar' ? item.name_ar : item.name_en %></div>
+                    <div class="text-muted small">x<%= item.quantity %></div>
+                  </div>
+                </div>
+                <span class="fw-semibold small">$<%= (item.price * item.quantity).toFixed(2) %></span>
+              </div>
+              <% }) %>
+              <hr />
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted small">Subtotal</span>
+                <span>$<%= subtotal %></span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted small">Delivery</span>
+                <span>$<%= delivery %></span>
+              </div>
+              <div class="d-flex justify-content-between fw-bold">
+                <span>Total</span>
+                <span class="text-primary">$<%= total %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.proceed-btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const address = document.getElementById('addressInput').value.trim();
+    const notes = document.getElementById('notesInput').value.trim();
+    if (!address) { e.preventDefault(); alert('Please enter your delivery address'); return; }
+    fetch('/orders/checkout/save-data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address, notes })
+    });
+  });
+});
+
+// Also handle cash form submission
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+  const address = document.getElementById('addressInput').value.trim();
+  if (!address) { e.preventDefault(); alert('Please enter your delivery address'); }
+  else {
+    // Add address/notes to form as hidden inputs for cash submission
+    const aInput = document.createElement('input');
+    aInput.type = 'hidden'; aInput.name = 'address'; aInput.value = address;
+    const nInput = document.createElement('input');
+    nInput.type = 'hidden'; nInput.name = 'notes'; nInput.value = document.getElementById('notesInput').value;
+    this.appendChild(aInput);
+    this.appendChild(nInput);
+  }
+});
+</script>

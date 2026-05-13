@@ -1,0 +1,109 @@
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      <li class="breadcrumb-item"><a href="/menu">Menu</a></li>
+      <li class="breadcrumb-item active"><%= currentLang === 'ar' ? product.name_ar : product.name_en %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-5 align-items-start">
+    <!-- Product Image -->
+    <div class="col-lg-5" data-aos="fade-right">
+      <div class="product-detail-img-wrap rounded-4 overflow-hidden shadow-sm">
+        <img src="<%= product.image || '/images/placeholder.svg' %>"
+             alt="<%= product.name_en %>" class="w-100 product-detail-img" />
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="col-lg-7" data-aos="fade-left">
+      <span class="badge bg-primary-soft text-primary mb-2 fs-6 px-3 py-2">
+        <%= currentLang === 'ar' ? product.category.name_ar : product.category.name_en %>
+      </span>
+      <h1 class="fw-bold mb-2"><%= currentLang === 'ar' ? product.name_ar : product.name_en %></h1>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="text-warning">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+        </div>
+        <span class="text-muted small">4.5 (124 reviews)</span>
+      </div>
+      <p class="text-muted lead mb-4">
+        <%= currentLang === 'ar' ? product.description_ar : product.description_en %>
+      </p>
+      <div class="d-flex align-items-center gap-4 mb-4">
+        <span class="display-6 fw-bold text-primary">$<%= parseFloat(product.price).toFixed(2) %></span>
+        <% if (product.stock > 0) { %>
+          <span class="badge bg-success-soft text-success px-3 py-2"><i class="fas fa-check-circle me-1"></i>In Stock</span>
+        <% } else { %>
+          <span class="badge bg-danger-soft text-danger px-3 py-2"><i class="fas fa-times-circle me-1"></i>Out of Stock</span>
+        <% } %>
+      </div>
+
+      <!-- Quantity Selector -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <label class="fw-semibold">Quantity:</label>
+        <div class="d-flex align-items-center border rounded-pill px-2">
+          <button class="btn btn-sm btn-link text-dark px-3" id="qtyMinus">
+            <i class="fas fa-minus"></i>
+          </button>
+          <span class="fw-bold mx-2 fs-5" id="qtyDisplay">1</span>
+          <button class="btn btn-sm btn-link text-dark px-3" id="qtyPlus">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button class="btn btn-primary btn-lg px-5 add-to-cart-btn"
+                data-id="<%= product.id %>"
+                data-name="<%= product.name_en %>"
+                id="addToCartBtn">
+          <i class="fas fa-cart-plus me-2"></i><%= t('cart.add') %>
+        </button>
+        <a href="/orders/checkout" class="btn btn-outline-primary btn-lg px-4">
+          <i class="fas fa-bolt me-2"></i>Order Now
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  <% if (related.length) { %>
+  <div class="mt-5 pt-4 border-top">
+    <h4 class="fw-bold mb-4">You might also like</h4>
+    <div class="row g-4">
+      <% related.forEach(p => { %>
+      <div class="col-lg-3 col-md-4 col-6">
+        <div class="product-card h-100">
+          <div class="product-img-wrap">
+            <a href="/menu/<%= p.id %>">
+              <img src="<%= p.image || '/images/placeholder.svg' %>" alt="<%= p.name_en %>" class="product-img" />
+            </a>
+          </div>
+          <div class="product-body">
+            <h6 class="product-name small"><a href="/menu/<%= p.id %>" class="text-decoration-none text-dark"><%= currentLang === 'ar' ? p.name_ar : p.name_en %></a></h6>
+            <div class="d-flex align-items-center justify-content-between mt-2">
+              <span class="fw-bold text-primary">$<%= parseFloat(p.price).toFixed(2) %></span>
+              <button class="btn btn-sm btn-primary add-to-cart-btn" data-id="<%= p.id %>" data-name="<%= p.name_en %>">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script>
+let qty = 1;
+document.getElementById('qtyMinus').addEventListener('click', () => { if (qty > 1) { qty--; document.getElementById('qtyDisplay').textContent = qty; } });
+document.getElementById('qtyPlus').addEventListener('click', () => { qty++; document.getElementById('qtyDisplay').textContent = qty; });
+document.getElementById('addToCartBtn').addEventListener('click', function() {
+  addToCart(<%= product.id %>, qty);
+});
+</script>

@@ -1,0 +1,152 @@
+<div class="mb-4 d-flex align-items-center gap-3">
+  <a href="/admin/products" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i></a>
+  <div>
+    <h3 class="fw-bold mb-0"><%= product ? 'Edit Product' : 'New Product' %></h3>
+    <p class="text-muted small mb-0"><%= product ? 'Update product information' : 'Add a new product to the menu' %></p>
+  </div>
+</div>
+
+<% if (errors && errors.length) { %>
+<div class="alert alert-danger">
+  <ul class="mb-0 ps-3"><% errors.forEach(e => { %><li><%= e.msg %></li><% }) %></ul>
+</div>
+<% } %>
+
+<form action="/admin/products<%= product ? '/' + product.id : '' %>" method="POST" enctype="multipart/form-data"
+      class="needs-validation" novalidate>
+  <input type="hidden" name="existing_image" value="<%= product?.image || '' %>" />
+  <div class="row g-4">
+    <!-- Main Form -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-4 border-bottom pb-2">Product Names</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Name (English) <span class="text-danger">*</span></label>
+              <input type="text" name="name_en" class="form-control rounded-3" required
+                     value="<%= product?.name_en || '' %>" placeholder="Product name in English" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">الاسم (عربي) <span class="text-danger">*</span></label>
+              <input type="text" name="name_ar" class="form-control rounded-3" required dir="rtl"
+                     value="<%= product?.name_ar || '' %>" placeholder="اسم المنتج بالعربي" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-4 border-bottom pb-2">Descriptions</h6>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description (English)</label>
+            <textarea name="description_en" class="form-control rounded-3" rows="3"
+                      placeholder="Describe the product..."><%= product?.description_en || '' %></textarea>
+          </div>
+          <div>
+            <label class="form-label fw-semibold">الوصف (عربي)</label>
+            <textarea name="description_ar" class="form-control rounded-3" rows="3" dir="rtl"
+                      placeholder="وصف المنتج..."><%= product?.description_ar || '' %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-4 border-bottom pb-2">Pricing & Stock</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Price ($) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" name="price" class="form-control" required step="0.01" min="0"
+                       value="<%= product?.price || '' %>" placeholder="0.00" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Stock</label>
+              <input type="number" name="stock" class="form-control rounded-3" min="0"
+                     value="<%= product?.stock ?? 100 %>" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select name="category_id" class="form-select rounded-3" required>
+                <option value="">Select category</option>
+                <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>" <%= product?.category_id == cat.id ? 'selected' : '' %>>
+                  <%= cat.name_en %>
+                </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Image Upload -->
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Product Image</h6>
+          <div class="image-preview-wrap rounded-3 overflow-hidden mb-3 bg-light" style="aspect-ratio:1/1">
+            <img id="imagePreview"
+                 src="<%= product?.image || '/images/placeholder.svg' %>"
+                 class="w-100 h-100 object-fit-cover" />
+          </div>
+          <label class="btn btn-outline-primary w-100">
+            <i class="fas fa-upload me-2"></i>Upload Image
+            <input type="file" name="image" class="d-none" accept="image/*" id="imageInput" />
+          </label>
+          <p class="text-muted small mt-2 text-center">Max 5MB. JPG, PNG, WEBP</p>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Visibility</h6>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                   <%= product?.is_active !== false ? 'checked' : '' %> />
+            <label class="form-check-label fw-semibold" for="isActive">Active</label>
+            <div class="text-muted small">Show this product in the menu</div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured"
+                   <%= product?.is_featured ? 'checked' : '' %> />
+            <label class="form-check-label fw-semibold" for="isFeatured">Featured</label>
+            <div class="text-muted small">Show on homepage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+          <i class="fas fa-save me-2"></i><%= product ? 'Update Product' : 'Create Product' %>
+        </button>
+        <a href="/admin/products" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+document.getElementById('imageInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = e => document.getElementById('imagePreview').src = e.target.result;
+    reader.readAsDataURL(file);
+  }
+});
+(function() {
+  'use strict';
+  document.querySelector('.needs-validation').addEventListener('submit', function(e) {
+    if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+    this.classList.add('was-validated');
+  });
+})();
+</script>
